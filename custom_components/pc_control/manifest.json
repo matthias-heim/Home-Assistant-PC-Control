@@ -11,6 +11,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/matthias-heim/Home-Assistant-PC-Control/issues",
   "loggers": ["icmplib"],
-  "requirements": ["icmplib==3.0.4"],
+  "requirements": ["icmplib>=3.0.4"],
   "version": "1.0.0"
 }
