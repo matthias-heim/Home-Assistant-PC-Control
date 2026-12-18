@@ -1,30 +1,52 @@
-# Push a tag like v1.2.3 to release the version that is set in the manifest of the integration.
+# Run this by hand to release the current state of main: Actions > Release > Run workflow.
+# The version comes from version.json and the number of commits since it was changed (nbgv).
 # The Windows app and the integration always get the same version.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency: release
+
 jobs:
   version:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: windows
     outputs:
-      version: ${{ steps.manifest.outputs.version }}
+      version: ${{ steps.nbgv.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
-      - id: manifest
-        name: Compare the tag with the manifest
+      - name: Only release from main
+        if: github.ref != 'refs/heads/main'
+        working-directory: .
         run: |
-          version="$(jq -r .version custom_components/pc_control/manifest.json)"
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but manifest.json has version $version."
+          echo "::error::Releases are made from main, not from $GITHUB_REF_NAME."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version depends on the whole history.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+      - run: dotnet tool restore
+      - id: nbgv
+        name: Calculate the version
+        run: |
+          version="$(dotnet nbgv get-version --variable SimpleVersion)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected version: $version"
+            exit 1
+          fi
+          if [[ -n "$(git tag --list "v$version")" ]]; then
+            echo "::error::Version $version is already released, and main has no new commits."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
 
   test:
     needs: version
@@ -51,10 +73,12 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: windows
+    needs: [version, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -63,12 +87,14 @@ jobs:
       # The Marketplace extracts this into custom_components/pc_control.
       - name: Package the integration
         working-directory: custom_components/pc_control
-        run: zip -r "$GITHUB_WORKSPACE/pc_control.zip" .
-      # Creates a draft first, so the release is never visible without its files.
+        run: |
+          manifest="$(jq --arg version "$VERSION" '.version = $version' manifest.json)"
+          echo "$manifest" > manifest.json
+          zip -r "$GITHUB_WORKSPACE/pc_control.zip" .
+      # Creates the tag too. The release is a draft until its files are uploaded.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" "${args[@]}" pc_control.zip HaPcControl.exe
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" \
+            --generate-notes pc_control.zip HaPcControl.exe

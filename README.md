@@ -11,6 +11,9 @@ It has two parts:
 - **The Windows app**, which sits next to the clock on your PC and carries out what Home Assistant
   asks for. You choose which actions it allows.
 
+> [!NOTE]
+> This is an early version, and it is not widely tested yet. Save your work before you try it.
+
 ## Requirements
 
 - Home Assistant 2026.11 or newer
@@ -152,10 +155,12 @@ All requests need the header `Authorization: Bearer <token>`.
 
 ### Release a version
 
-1. Set `version` in `custom_components/pc_control/manifest.json`, and commit it.
-2. Push a tag with the same version: `git tag v1.2.3 && git push origin v1.2.3`
+Go to **Actions > Release** on GitHub and select **Run workflow**. It tests and builds both parts,
+creates the tag, and publishes the release.
 
-GitHub Actions runs the tests, builds both parts, and publishes the release.
+[Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) sets the version: the
+first two numbers are in `version.json`, and the last one goes up with every commit. Change
+`version.json` only for a bigger step, such as `1.0`.
 
 ## License
 
