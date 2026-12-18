@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/HaPcControl/HaPcControl.csproj" />
+  <Project Path="tests/HaPcControl.Tests/HaPcControl.Tests.csproj" />
+</Solution>

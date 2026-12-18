@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: nuget
+    directory: /windows
+    schedule:
+      interval: monthly
+  # Home Assistant, its test package, and its frontend have to be updated together.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      home-assistant:
+        patterns: ["*"]

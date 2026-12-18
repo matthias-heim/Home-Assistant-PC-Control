@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Home Assistant integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: node --check custom_components/pc_control/frontend/pc-control-card.js
+      - run: pytest
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+      - run: dotnet test HaPcControl.slnx --configuration Release
+      - run: dotnet publish src/HaPcControl --configuration Release --output ../artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-app-dev
+          path: artifacts/HaPcControl.exe
+          if-no-files-found: error
+          retention-days: 14

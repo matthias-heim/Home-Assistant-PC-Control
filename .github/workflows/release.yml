@@ -1,0 +1,74 @@
+# Push a tag like v1.2.3 to release the version that is set in the manifest of the integration.
+# The Windows app and the integration always get the same version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: manifest
+        name: Compare the tag with the manifest
+        run: |
+          version="$(jq -r .version custom_components/pc_control/manifest.json)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but manifest.json has version $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: [version, test]
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+      - run: dotnet publish src/HaPcControl --configuration Release "-p:Version=$env:VERSION" --output ../artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-app
+          path: artifacts/HaPcControl.exe
+          if-no-files-found: error
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-app
+      # The Marketplace extracts this into custom_components/pc_control.
+      - name: Package the integration
+        working-directory: custom_components/pc_control
+        run: zip -r "$GITHUB_WORKSPACE/pc_control.zip" .
+      # Creates a draft first, so the release is never visible without its files.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" pc_control.zip HaPcControl.exe

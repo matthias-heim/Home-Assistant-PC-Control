@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "app": {
+        "default": "mdi:application-cog",
+        "state": { "off": "mdi:application-cog-outline" }
+      },
+      "ping": {
+        "default": "mdi:lan-connect",
+        "state": { "off": "mdi:lan-disconnect" }
+      },
+      "running": { "default": "mdi:desktop-tower-monitor" }
+    },
+    "button": {
+      "hibernate": { "default": "mdi:power-sleep" },
+      "restart": { "default": "mdi:restart" },
+      "shutdown": { "default": "mdi:power" },
+      "sleep": { "default": "mdi:weather-night" },
+      "start": { "default": "mdi:power" }
+    },
+    "sensor": {
+      "status": { "default": "mdi:desktop-tower-monitor" }
+    }
+  }
+}

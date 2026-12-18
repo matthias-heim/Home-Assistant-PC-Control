@@ -1,0 +1,167 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This PC is already set up",
+      "reauth_successful": "The access token was updated",
+      "reconfigure_successful": "The connection was updated",
+      "wrong_pc": "The app at this address belongs to a different PC"
+    },
+    "error": {
+      "cannot_connect": "Could not reach the PC Control app. Check that the PC is on, the app is running, and the Windows Firewall allows the port",
+      "invalid_auth": "The app rejected this access token",
+      "invalid_mac": "Enter a MAC address like 01:23:45:67:89:AB",
+      "outlet_required": "Select the smart socket that should be switched off and on"
+    },
+    "step": {
+      "power": {
+        "data": {
+          "mac": "MAC address",
+          "off_seconds": "Time without power",
+          "outlet_entity": "Smart socket",
+          "power_entity": "Power sensor",
+          "power_threshold": "Power threshold",
+          "start_method": "Start the PC with"
+        },
+        "data_description": {
+          "mac": "Wake-on-LAN packets are sent to this address. It was read from the PC.",
+          "off_seconds": "How long the smart socket stays off when the power is cycled.",
+          "outlet_entity": "Optional. The smart socket the PC is plugged into. Only needed to start the PC by cycling its power.",
+          "power_entity": "Optional. The power measurement of the smart socket. It helps to recognize a running PC, and prevents cutting the power of one.",
+          "power_threshold": "The PC counts as running when it draws at least this much. Choose a value between the standby and the idle consumption.",
+          "start_method": "Cycling the power only works if the BIOS is set to start the PC after a power loss."
+        },
+        "description": "Connected to {name}. Choose how to start it.",
+        "title": "Power settings"
+      },
+      "reauth_confirm": {
+        "data": {
+          "token": "Access token"
+        },
+        "data_description": {
+          "token": "Copy it from the PC Control app on the PC."
+        },
+        "description": "The PC Control app on {name} rejected the access token.",
+        "title": "New access token needed"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Access token"
+        },
+        "data_description": {
+          "host": "IP address or host name of the PC.",
+          "port": "The port set in the PC Control app.",
+          "token": "Copy it from the PC Control app on the PC."
+        },
+        "description": "The PC has to be on, with the PC Control app running.",
+        "title": "Change the connection to {name}"
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Access token"
+        },
+        "data_description": {
+          "host": "IP address or host name of the PC. The address should not change, so reserve it in your router.",
+          "port": "The port set in the PC Control app.",
+          "token": "Copy it from the PC Control app on the PC."
+        },
+        "description": "Install and start the PC Control app on your PC first. It shows the values needed here.",
+        "title": "Connect to your PC"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "app": { "name": "App" },
+      "ping": { "name": "Ping" },
+      "running": { "name": "Running" }
+    },
+    "button": {
+      "hibernate": { "name": "Hibernate" },
+      "restart": { "name": "Restart" },
+      "shutdown": { "name": "Shut down" },
+      "sleep": { "name": "Sleep" },
+      "start": { "name": "Start" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "app_offline": "On, app not running",
+          "off": "Off",
+          "on": "On",
+          "restarting": "Restarting",
+          "starting": "Starting",
+          "stopping": "Stopping",
+          "unresponsive": "Powered, not responding"
+        },
+        "state_attributes": {
+          "outlet_entity": { "name": "Smart socket" },
+          "power_entity": { "name": "Power sensor" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "action_rejected": {
+      "message": "The PC did not carry out the action: {error}"
+    },
+    "cannot_connect": {
+      "message": "Could not reach the PC Control app: {error}"
+    },
+    "invalid_auth": {
+      "message": "The PC Control app rejected the access token"
+    },
+    "outlet_unavailable": {
+      "message": "The power was not cycled because the smart socket is not available"
+    },
+    "power_unknown": {
+      "message": "The power was not cycled because the power sensor has no value, so the PC might still be running"
+    },
+    "recently_running": {
+      "message": "The power was not cycled because the PC was still running less than {seconds} seconds ago. Try again in a moment"
+    },
+    "still_drawing_power": {
+      "message": "The power was not cycled because the PC draws {power} W, so it might still be running"
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_mac": "Enter a MAC address like 01:23:45:67:89:AB",
+      "outlet_required": "Select the smart socket that should be switched off and on"
+    },
+    "step": {
+      "init": {
+        "data": {
+          "mac": "MAC address",
+          "off_seconds": "Time without power",
+          "outlet_entity": "Smart socket",
+          "power_entity": "Power sensor",
+          "power_threshold": "Power threshold",
+          "start_method": "Start the PC with"
+        },
+        "data_description": {
+          "mac": "Wake-on-LAN packets are sent to this address.",
+          "off_seconds": "How long the smart socket stays off when the power is cycled.",
+          "outlet_entity": "Optional. The smart socket the PC is plugged into. Only needed to start the PC by cycling its power.",
+          "power_entity": "Optional. The power measurement of the smart socket. It helps to recognize a running PC, and prevents cutting the power of one.",
+          "power_threshold": "The PC counts as running when it draws at least this much. Choose a value between the standby and the idle consumption.",
+          "start_method": "Cycling the power only works if the BIOS is set to start the PC after a power loss."
+        },
+        "title": "Power settings"
+      }
+    }
+  },
+  "selector": {
+    "start_method": {
+      "options": {
+        "power_cycle": "Smart socket: switch the power off and on",
+        "wake_on_lan": "Wake-on-LAN",
+        "wake_on_lan_then_power_cycle": "Wake-on-LAN, then the smart socket if the PC does not react"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+artifacts/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
