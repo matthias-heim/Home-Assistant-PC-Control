@@ -1,4 +1,4 @@
-home-assistant-frontend==20261125.5
+home-assistant-frontend==20261125.6
 icmplib==3.0.4
 pytest-homeassistant==2026.12.2
-ruff==0.15.1
+ruff==0.17.7
